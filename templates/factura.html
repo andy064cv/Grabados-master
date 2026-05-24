@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Factura {{ p.folio }}</title>
+
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 35px;
+      color: #111;
+      font-size: 14px;
+      background: white;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 25px;
+    }
+
+    .empresa h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .empresa p {
+      margin: 6px 0 0;
+      font-size: 13px;
+    }
+
+    .folio {
+      text-align: right;
+      font-size: 14px;
+    }
+
+    .folio h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .cliente {
+      margin-top: 25px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .cliente h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      border-bottom: 2px solid #333;
+      padding: 8px;
+      font-weight: bold;
+    }
+
+    td {
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .right {
+      text-align: right;
+    }
+
+    .totales {
+      width: 45%;
+      margin-left: auto;
+      margin-top: 25px;
+      font-size: 15px;
+    }
+
+    .totales .fila {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .totales .total {
+      border-top: 2px solid #333;
+      margin-top: 8px;
+      padding-top: 8px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .footer {
+      margin-top: 45px;
+      text-align: center;
+      font-size: 12px;
+      color: #555;
+      border-top: 1px solid #ddd;
+      padding-top: 12px;
+    }
+
+    .btn-print {
+      margin-bottom: 20px;
+      padding: 8px 14px;
+      background: #5a3218;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    @media print {
+      .btn-print {
+        display: none;
+      }
+
+      body {
+        margin: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+
+  <div class="header">
+    <div class="empresa">
+      <h1>Grabados Master</h1>
+      <p>Factura generada por sistema web</p>
+    </div>
+
+    <div class="folio">
+      <h2>FAC-{{ p.folio }}</h2>
+      <p>{{ p.fecha }}</p>
+    </div>
+  </div>
+
+  <div class="cliente">
+    <h3>Cliente / receptor</h3>
+
+    <p>
+      <b>{{ p.nombre_completo }}</b><br>
+
+      {% if p.rfc %}
+        RFC: {{ p.rfc }}<br>
+      {% endif %}
+
+      {% if p.razon_social %}
+        Razón social: {{ p.razon_social }}<br>
+      {% endif %}
+
+      {% if p.regimen_fiscal %}
+        Régimen: {{ p.regimen_fiscal }}<br>
+      {% endif %}
+
+      {% if p.direccion %}
+        Dirección: {{ p.direccion }},
+        {{ p.ciudad }},
+        {{ p.estado_envio }},
+        CP {{ p.codigo_postal }}<br>
+      {% endif %}
+
+      Pedido: {{ p.folio }}<br>
+
+      {% if p.metodo_pago %}
+        Pago: {{ p.metodo_pago }}
+        {% if p.tarjeta_ultimos %}
+          terminación {{ p.tarjeta_ultimos }}
+        {% endif %}
+      {% endif %}
+    </p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th class="right">Cant.</th>
+        <th class="right">P.Unit</th>
+        <th class="right">Subtotal</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for i in items %}
+      <tr>
+        <td>{{ i.nombre }}</td>
+        <td class="right">{{ i.cantidad }}</td>
+        <td class="right">${{ '%.2f'|format(i.precio_unitario) }}</td>
+        <td class="right">${{ '%.2f'|format(i.precio_unitario * i.cantidad) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% set subtotal = p.total %}
+  {% set envio = 0 %}
+  {% set iva = 0 %}
+
+  <div class="totales">
+    <div class="fila">
+      <span>Subtotal:</span>
+      <b>${{ '%.2f'|format(subtotal) }}</b>
+    </div>
+
+    <div class="fila">
+      <span>IVA:</span>
+      <b>${{ '%.2f'|format(iva) }}</b>
+    </div>
+
+    <div class="fila">
+      <span>Envío:</span>
+      <b>${{ '%.2f'|format(envio) }}</b>
+    </div>
+
+    <div class="fila total">
+      <span>TOTAL:</span>
+      <span>${{ '%.2f'|format(p.total) }} MXN</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    Gracias por tu compra. Conserva esta nota como comprobante de tu pedido.
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="section">
+
+  <div class="between">
+    <div>
+      <h2>Carrito de compras</h2>
+      <p class="muted">Revisa tus productos antes de continuar con la compra.</p>
+    </div>
+
+    <div class="row">
+      <a class="btn light" href="{{ url_for('index') }}#catalogo">
+        Volver al catálogo
+      </a>
+
+      {% if items %}
+      <a class="btn danger" href="{{ url_for('cart_clear') }}"
+         onclick="return confirm('¿Seguro que deseas vaciar el carrito?')">
+        Vaciar carrito
+      </a>
+
+      <a class="btn ok" href="{{ url_for('checkout') }}">
+        Continuar con la compra
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if items %}
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Nombre</th>
+          <th>Precio</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td>
+            {% if i.imagen %}
+              <div class="cart-img-box">
+                <img src="{{ i.imagen }}" alt="{{ i.nombre }}">
+              </div>
+            {% else %}
+              <span class="cart-emoji">{{ i.emoji }}</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <b>{{ i.nombre }}</b>
+
+            {% if i.folio %}
+              <br>
+              <small class="muted">Cotización: {{ i.folio }}</small>
+            {% endif %}
+          </td>
+
+          <td>
+            ${{ '%.2f'|format(i.precio) }}
+          </td>
+
+          <td>
+            <span class="qtybox">
+              <a href="{{ url_for('cart_qty', index=loop.index0, op='minus') }}">−</a>
+              <b>{{ i.cantidad }}</b>
+              <a href="{{ url_for('cart_qty', index=loop.index0, op='plus') }}">+</a>
+            </span>
+          </td>
+
+          <td>
+            <b>${{ '%.2f'|format(i.precio * i.cantidad) }}</b>
+          </td>
+
+          <td>
+            <a class="btn danger small"
+               href="{{ url_for('cart_del', index=loop.index0) }}">
+              Quitar
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cart-total-box">
+    <p>Total a pagar</p>
+    <h2>${{ '%.2f'|format(total) }}</h2>
+  </div>
+
+  <div class="row end">
+    <a class="btn light" href="{{ url_for('index') }}#catalogo">
+      Seguir comprando
+    </a>
+
+    <a class="btn ok" href="{{ url_for('checkout') }}">
+      Continuar con la compra
+    </a>
+  </div>
+
+  {% else %}
+
+  <div class="empty-box">
+    <h3>Tu carrito está vacío</h3>
+    <p class="muted">Agrega algún llavero del catálogo para continuar.</p>
+    <a class="btn ok" href="{{ url_for('index') }}#catalogo">
+      Ver catálogo
+    </a>
+  </div>
+
+  {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="section">
+  <h2>Pedido {{p.folio}}</h2>
+  <p>Estado: <b>{{p.estado}}</b> · Entrega estimada: <b>{{p.entrega_estimada}}</b></p>
+  <p>Pago: <b>{{p.metodo_pago or 'Tarjeta'}}</b>{% if p.tarjeta_ultimos %} terminación {{p.tarjeta_ultimos}}{% endif %}</p>
+  <table class="table"><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>{% for i in items %}<tr><td>{{i.nombre}}</td><td>{{i.cantidad}}</td><td>${{ '%.2f'|format(i.precio_unitario) }}</td><td>${{ '%.2f'|format(i.precio_unitario*i.cantidad) }}</td></tr>{% endfor %}</tbody></table>
+  <h2>Total: ${{ '%.2f'|format(p.total) }}</h2>
+  <a class="btn light" target="_blank" href="{{ url_for('factura',folio=p.folio) }}">Ver factura</a>
+</section>
+{% endblock %}

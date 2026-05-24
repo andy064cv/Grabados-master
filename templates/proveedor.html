@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="side-layout">
+  <aside class="sidebar">
+    <h3>Proveedor</h3>
+    <a data-panel="dashboard" onclick="showPanel('dashboard')">Reportes</a>
+    <a data-panel="productos" onclick="showPanel('productos')">Inventario</a>
+    <a data-panel="pedidos" onclick="showPanel('pedidos')">Pedidos</a>
+    <a data-panel="cotizaciones" onclick="showPanel('cotizaciones')">Cotizaciones</a>
+  </aside>
+  <main>
+    <section id="dashboard" class="panel section">
+      <h2>Reporte del proveedor</h2>
+      <div class="stats simple-stats"><div class="stat">Ventas<b>${{ '%.2f'|format(ventas.total) }}</b></div><div class="stat">Pedidos<b>{{ ventas.pedidos }}</b></div><div class="stat">Productos<b>{{ productos|length }}</b></div><div class="stat">Promedio<b>${{ '%.2f'|format((ventas.total/ventas.pedidos) if ventas.pedidos else 0) }}</b></div></div>
+      <div class="form-grid">
+        <div class="card"><h3>Ventas por día</h3>{% for d in por_dia %}<div class="barrow"><span>{{ d.dia }}</span><div class="bar"><i style="width:{{ ((d.total/(ventas.total if ventas.total else 1))*100)|round(0) }}%"></i></div><b>${{ '%.2f'|format(d.total) }}</b></div>{% else %}<p class="muted">Todavía no hay ventas.</p>{% endfor %}</div>
+        <div class="card"><h3>Más vendidos</h3>{% for t in top %}<div class="barrow"><span>{{ t.nombre }}</span><div class="bar"><i style="width:{{ ((t.cantidad/(top[0].cantidad if top else 1))*100)|round(0) }}%"></i></div><b>{{ t.cantidad }}</b></div>{% else %}<p class="muted">Todavía no hay productos vendidos.</p>{% endfor %}</div>
+      </div>
+      <button class="btn light" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </section>
+    <section id="productos" class="panel section">
+      <h2>Agregar o editar llaveros</h2>
+      <form method="post" action="{{ url_for('guardar_producto') }}" enctype="multipart/form-data" class="card"><div class="form-grid"><input class="input" name="nombre" placeholder="Nombre" required><input class="input" name="emoji" placeholder="Símbolo opcional"><input class="input full" name="descripcion" placeholder="Descripción"><select name="material"><option>MDF</option><option>Acrílico</option><option>Metal</option></select><input class="input" name="categoria" placeholder="Categoría" value="Colección"><input class="input" type="number" step="0.01" name="precio" placeholder="Precio" required><input class="input" type="number" name="stock" placeholder="Stock" required><input class="input full" type="file" name="imagen" accept="image/*"><button class="btn primary full">Agregar producto</button></div></form>
+      <table class="table simple-table"><thead><tr><th>Producto</th><th>Material</th><th>Precio</th><th>Stock</th><th>Editar</th></tr></thead><tbody>{% for p in productos %}<tr><td>{{p.nombre}}</td><td>{{p.material}}</td><td>${{p.precio}}</td><td>{{p.stock}}</td><td><button class="btn small light" onclick="document.getElementById('editp{{p.id_producto}}').classList.toggle('hide')">Editar</button></td></tr><tr id="editp{{p.id_producto}}" class="hide"><td colspan="5"><form method="post" action="{{ url_for('guardar_producto') }}" enctype="multipart/form-data" class="edit-box"><input type="hidden" name="id_producto" value="{{p.id_producto}}"><input type="hidden" name="imagen_actual" value="{{p.imagen}}"><div class="form-grid"><input class="input" name="nombre" value="{{p.nombre}}"><input class="input" name="emoji" value="{{p.emoji}}"><input class="input full" name="descripcion" value="{{p.descripcion}}"><select name="material"><option {% if p.material=='MDF' %}selected{% endif %}>MDF</option><option {% if p.material=='Acrílico' %}selected{% endif %}>Acrílico</option><option {% if p.material=='Metal' %}selected{% endif %}>Metal</option></select><input class="input" name="categoria" value="{{p.categoria}}"><input class="input" type="number" step="0.01" name="precio" value="{{p.precio}}"><input class="input" type="number" name="stock" value="{{p.stock}}"><input class="input full" type="file" name="imagen" accept="image/*"><button class="btn ok">Guardar</button><a class="btn danger" onclick="return confirm('¿Borrar este producto?')" href="{{ url_for('borrar_producto',pid=p.id_producto) }}">Borrar</a></div></form></td></tr>{% endfor %}</tbody></table>
+    </section>
+    <section id="pedidos" class="panel section"><h2>Pedidos</h2><table class="table"><thead><tr><th>Folio</th><th>Total</th><th>Pago</th><th>Estado</th><th>Entrega</th><th></th></tr></thead><tbody>{% for p in pedidos %}<tr><td>{{p.folio}}</td><td>${{ '%.2f'|format(p.total) }}</td><td>{{p.metodo_pago or 'Tarjeta'}}</td><td>{{p.estado}}</td><td>{{p.entrega_estimada}}</td><td><a class="btn small" href="{{ url_for('pedido_detalle',folio=p.folio) }}">Ver</a></td></tr>{% endfor %}</tbody></table></section>
+    <section id="cotizaciones" class="panel section"><h2>Cotizaciones</h2><table class="table"><thead><tr><th>Folio</th><th>Material</th><th>Cantidad</th><th>Total</th><th>Descripción</th></tr></thead><tbody>{% for c in cotizaciones %}<tr><td>{{c.folio}}</td><td>{{c.material}}</td><td>{{c.cantidad}}</td><td>${{c.total}}</td><td>{{c.descripcion}}</td></tr>{% endfor %}</tbody></table></section>
+  </main>
+</div>
+{% endblock %}

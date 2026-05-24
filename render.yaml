@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: grabados-master
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true

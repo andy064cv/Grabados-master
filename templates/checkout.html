@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="section">
+  <h2>Datos de compra</h2>
+  <div class="form-grid">
+    <form method="post" class="card checkout-form">
+      <h3>Datos de envío</h3>
+      <div class="form-grid">
+        <input class="input full" name="nombre_completo" placeholder="Nombre completo" value="{{ perfil.nombre_completo if perfil else '' }}" required>
+        <input class="input" name="telefono" placeholder="Teléfono" value="{{ perfil.telefono if perfil else '' }}" required>
+        <input class="input" name="codigo_postal" placeholder="Código postal" value="{{ perfil.codigo_postal if perfil else '' }}" required>
+        <input class="input full" name="direccion" placeholder="Calle, número exterior/interior" value="{{ perfil.direccion if perfil else '' }}" required>
+        <input class="input" name="colonia" placeholder="Colonia" value="{{ perfil.colonia if perfil else '' }}">
+        <input class="input" name="ciudad" placeholder="Ciudad" value="{{ perfil.ciudad if perfil else '' }}" required>
+        <input class="input" name="estado" placeholder="Estado" value="{{ perfil.estado if perfil else '' }}" required>
+        <input class="input full" name="referencias" placeholder="Referencias del domicilio" value="{{ perfil.referencias if perfil else '' }}">
+        <label class="full checkline"><input type="checkbox" name="guardar_info" checked> Guardar mis datos de envío para futuras compras</label>
+      </div>
+
+      <h3>Método de pago</h3>
+      <div class="form-grid">
+        <select class="input full" name="metodo_pago" required>
+          <option value="Tarjeta">Tarjeta de crédito o débito</option>
+        </select>
+        <input class="input full" name="nombre_titular" placeholder="Nombre del titular de la tarjeta" required>
+        <input class="input full" id="numero_tarjeta" name="numero_tarjeta" placeholder="Número de tarjeta" maxlength="23" autocomplete="off" required>
+        <input class="input" id="vencimiento" name="vencimiento" placeholder="MM/AA" maxlength="5" autocomplete="off" required>
+        <input class="input" name="cvv" placeholder="CVV" maxlength="4" autocomplete="off" required>
+      </div>
+
+      <h3>Factura</h3>
+      <p class="muted">Llena esta parte solo si necesitas factura.</p>
+      <div class="form-grid">
+        <label class="full checkline"><input type="checkbox" name="factura"> Requiero factura</label>
+        <input class="input" name="rfc" maxlength="13" minlength="12" placeholder="RFC 12 o 13 caracteres">
+        <input class="input" name="razon_social" placeholder="Razón social. Ej: Juan Pérez / Mi Empresa SA de CV">
+        <input class="input full" name="regimen_fiscal" placeholder="Régimen fiscal. Ej: Sueldos y Salarios, Persona Física, General de Ley">
+        <button class="btn ok full">Confirmar compra</button>
+      </div>
+    </form>
+    <aside class="card">
+      <h3>Resumen</h3>
+      {% for i in items %}
+      <p><b>{{i.cantidad}}x</b> {{i.nombre}} <span style="float:right">${{ '%.2f'|format(i.precio*i.cantidad) }}</span></p>
+      {% endfor %}
+      <hr>
+      <h2>Total: ${{ '%.2f'|format(total) }}</h2>
+      <p class="muted">Los datos de tarjeta solo se usan para terminar esta compra.</p>
+    </aside>
+  </div>
+</section>
+<script>
+const card=document.getElementById('numero_tarjeta');
+if(card){card.addEventListener('input',()=>{let v=card.value.replace(/\D/g,'').slice(0,19);card.value=v.replace(/(.{4})/g,'$1 ').trim();});}
+const exp=document.getElementById('vencimiento');
+if(exp){exp.addEventListener('input',()=>{let v=exp.value.replace(/\D/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);exp.value=v;});}
+</script>
+{% endblock %}
